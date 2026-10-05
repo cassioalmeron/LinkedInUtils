@@ -1,0 +1,10 @@
+legacy/
+**/bin/
+**/obj/
+.vs/
+**/TestResults/
+**/logs/
+Dockerfile
+.dockerignore
+.gitignore
+README.md

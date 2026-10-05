@@ -3,7 +3,7 @@ version: '3.8'
 services:
   backend:
     build:
-      context: ./Backend
+      context: ./src/server
       dockerfile: Dockerfile
       args:
         - API_PORT=${API_PORT}
@@ -14,9 +14,8 @@ services:
     environment:
       - API_PORT=${API_PORT}
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
       - CHROME_DRIVER_PATH=${CHROME_DRIVER_PATH}
-      - SERVICE_NAME=${SERVICE_NAME}
-      - SERVICE_DESCRIPTION=${SERVICE_DESCRIPTION}
     volumes:
       - backend-logs:/app/logs
     networks:
@@ -30,7 +29,7 @@ services:
 
   frontend:
     build:
-      context: ./Frontend
+      context: ./src/web
       dockerfile: Dockerfile
       args:
         - VITE_API_URL=${VITE_API_URL}
