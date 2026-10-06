@@ -16,6 +16,10 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
       - CHROME_DRIVER_PATH=${CHROME_DRIVER_PATH}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${DOCKER_OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      - OTEL_EXPORTER_OTLP_PROTOCOL=${OTEL_EXPORTER_OTLP_PROTOCOL:-grpc}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - backend-logs:/app/logs
     networks:

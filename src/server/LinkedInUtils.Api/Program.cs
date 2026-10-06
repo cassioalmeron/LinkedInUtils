@@ -1,3 +1,4 @@
+using LinkedInUtils.Api;
 using LinkedInUtils.Api.Middleware;
 using LinkedInUtils.Core.Services;
 using Serilog;
@@ -25,10 +26,16 @@ Log.Logger = new LoggerConfiguration()
 
 Log.Information("Starting the application...");
 
-// The host logger forwards to the logger above.
+// The default console provider would duplicate the Serilog console sink.
+builder.Logging.ClearProviders();
+
+// The host logger forwards to the logger above; writeToProviders feeds the OpenTelemetry log exporter.
 builder.Host.UseSerilog(
     (context, configuration) => configuration.WriteTo.Logger(Log.Logger),
-    preserveStaticLogger: true);
+    preserveStaticLogger: true,
+    writeToProviders: true);
+
+builder.AddApiTelemetry();
 
 builder.WebHost.UseUrls($"http://0.0.0.0:{apiPort}");
 

@@ -30,6 +30,8 @@ Variables are read from the process environment. The `.env` file at the reposito
 | `OPENAI_API_KEY` | yes | OpenAI API key; the app refuses to start without it |
 | `OPENAI_MODEL` | no | Chat model, defaults to `gpt-3.5-turbo` |
 | `CHROME_DRIVER_PATH` | no | Path of the Chrome **binary**. When set, Chrome also runs headless with the server flags. Leave empty on a developer machine |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | no | OTLP endpoint for traces, metrics and logs (e.g. `http://localhost:18889`); empty = telemetry off. See [OpenTelemetry](../../docs/opentelemetry.md) |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | no | OTLP protocol, `grpc` |
 
 ## Run
 
