@@ -9,16 +9,19 @@ The previous Python/FastAPI backend is kept untouched in [`legacy/`](legacy/) as
 | Project | Responsibility |
 |---|---|
 | `LinkedInUtils.Api` | Controllers, DTOs, request logging middleware, `Program.cs` |
-| `LinkedInUtils.Core` | `CommentService` (OpenAI), `LinkedInContentService` (Selenium), `LinkedInUtilsException` |
+| `LinkedInUtils.Core` | `CommentService` (OpenAI), `LinkedInContentService` (Selenium), `PromptService`, `LinkedInUtilsDbContext` (EF Core, Postgres), migrations, `LinkedInUtilsException` |
 | `LinkedInUtils.Tests` | MSTest tests |
 
 ## Endpoints
 
 | Method | Route | Request body | Success response | Error |
 |---|---|---|---|---|
-| GET | `/health` | | `{ "message": "OK" }` | |
-| POST | `/comments` | `{ "text", "tone", "observations" }` (`text` required) | `{ "comment" }` | 400 when `text` is missing; 500 `{ "detail" }` |
-| POST | `/content` | `{ "url" }` (required) | `{ "content" }` | 400 when `url` is missing; 500 `{ "detail" }` |
+| GET | `/api/health` | | `{ "message": "OK" }` | |
+| POST | `/api/comments` | `{ "text", "tone", "observations" }` (`text` required) | `{ "comment" }` | 400 when `text` is missing; 500 `{ "detail" }` |
+| POST | `/api/content` | `{ "url" }` (required) | `{ "content" }` | 400 when `url` is missing; 500 `{ "detail" }` |
+| GET | `/api/prompts` | | `[{ "id", "code", "name", "content" }]` | 500 `{ "detail" }` |
+| GET | `/api/prompts/{id}` | | `{ "id", "code", "name", "content" }` | 404 `{ "detail" }` |
+| PUT | `/api/prompts/{id}` | `{ "name", "content" }` (`code` is never changed) | the saved prompt | 400 `{ "detail" }` (empty name/content, or `comment-user` without `{text}`); 404 |
 
 ## Configuration
 
@@ -29,6 +32,7 @@ Variables are read from the process environment. The `.env` file at the reposito
 | `API_PORT` | yes | Port the API listens on (`http://0.0.0.0:{API_PORT}`) |
 | `OPENAI_API_KEY` | yes | OpenAI API key; the app refuses to start without it |
 | `OPENAI_MODEL` | no | Chat model, defaults to `gpt-3.5-turbo` |
+| `CONNECTION_STRING` | yes | Postgres connection string; the app refuses to start without it. See [Database](../../docs/database.md) |
 | `CHROME_DRIVER_PATH` | no | Path of the Chrome **binary**. When set, Chrome also runs headless with the server flags. Leave empty on a developer machine |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | no | OTLP endpoint for traces, metrics and logs (e.g. `http://localhost:18889`); empty = telemetry off. See [OpenTelemetry](../../docs/opentelemetry.md) |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | no | OTLP protocol, `grpc` |

@@ -1,12 +1,17 @@
 using LinkedInUtils.Api;
 using LinkedInUtils.Api.Middleware;
+using LinkedInUtils.Core;
 using LinkedInUtils.Core.Services;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 DotNetEnv.Env.TraversePath().Load();
 
 var apiPort = Environment.GetEnvironmentVariable("API_PORT")
     ?? throw new InvalidOperationException("API_PORT is missing. Set it as an environment variable.");
+
+var connectionString = Environment.GetEnvironmentVariable("CONNECTION_STRING")
+    ?? throw new InvalidOperationException("CONNECTION_STRING is missing. Set it as an environment variable.");
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,9 +59,20 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddDbContext<LinkedInUtilsDbContext>(options => options.UseNpgsql(connectionString));
+
 builder.Services.AddInfrastructuralServices();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<LinkedInUtilsDbContext>();
+    var seedService = scope.ServiceProvider.GetRequiredService<IPromptSeedService>();
+
+    await dbContext.Database.MigrateAsync();
+    await seedService.SeedAsync();
+}
 
 // Fail fast when OPENAI_API_KEY is missing.
 using (var scope = app.Services.CreateScope())

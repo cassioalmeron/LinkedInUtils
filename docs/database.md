@@ -1,0 +1,64 @@
+# Database
+
+The backend uses **Postgres** through EF Core (`Npgsql.EntityFrameworkCore.PostgreSQL`). There is no
+Postgres service in `docker-compose.yml`: the app connects to an **existing, shared `postgres`
+container** on the machine (port 5432), which other projects also use.
+
+## Connection
+
+One variable, in the root `.env`:
+
+```
+CONNECTION_STRING=Host=host.docker.internal;Port=5432;Database=LinkedInUtils;Username=<user>;Password=<password>
+```
+
+The same value works for `dotnet run` and for Docker: Docker Desktop adds `host.docker.internal` to the
+Windows hosts file, and `docker-compose.yml` maps it to the host gateway inside the backend
+container. The backend refuses to start without `CONNECTION_STRING`.
+
+## Migrations and seed
+
+- On startup `Program.cs` runs `Database.MigrateAsync()` (creates the database if the user is
+  allowed to, then applies pending migrations) and then `IPromptSeedService.SeedAsync()`, before
+  serving.
+- `PromptSeedService.SeedAsync()` inserts each prompt from `PromptSeed` whose `Code` is missing.
+  **Existing rows are never overwritten**, so prompt edits survive restarts. Deleting a prompt row
+  restores its original text on the next start.
+- Every entity inherits `CreatedAt` and `UpdatedAt` (UTC, `timestamptz`) from `EntityBase`. They are
+  set automatically when changes are saved (`LinkedInUtilsDbContext` overrides `SaveChanges`):
+  both on insert, only `UpdatedAt` on update. They are part of the `InitialPrompt` migration.
+
+Add a migration (from the repository root):
+
+```bash
+dotnet ef migrations add <Name> --project src/server/LinkedInUtils.Core --startup-project src/server/LinkedInUtils.Core
+```
+
+The design-time factory (`LinkedInUtilsDbContextFactory`) no longer reads `CONNECTION_STRING`: it only
+configures the Npgsql provider, with no connection string, because generating a migration never
+connects to the database.
+The real connection string is read only in `Program.cs`, and migrations are applied by the app at
+startup. As a consequence, `dotnet ef migrations list` cannot reach the real database: it prints a
+connection error and lists the migration names without their applied/pending status.
+
+`dotnet ef migrations remove` also needs a connection, so it fails. To undo a migration that has not
+been applied yet, delete its two files (`<timestamp>_<Name>.cs` and `.Designer.cs`) and restore
+`LinkedInUtilsDbContextModelSnapshot.cs` from git.
+
+## Tables
+
+| Table | Purpose |
+|---|---|
+| `Prompt` | The OpenAI prompts used by `/comments`. `Code` is unique: `comment-system`, `comment-user`. Edited from the *Prompts* screen (`GET/PUT /api/prompts`). |
+
+The `comment-user` content is a template: `{text}`, `{tone}` and `{observations}` are replaced in a
+single pass. `{text}` is required (the API rejects an update without it).
+
+## Inspecting the data
+
+```bash
+docker exec postgres psql -U postgres -d LinkedInUtils -c 'select "Id","Code","Name" from "Prompt"'
+```
+
+The data lives in the shared container's storage, managed outside this repository (backups
+included). If that container is stopped, the backend fails at startup.

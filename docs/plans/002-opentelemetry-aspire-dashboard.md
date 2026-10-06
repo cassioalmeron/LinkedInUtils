@@ -1,7 +1,7 @@
 # Plan: OpenTelemetry on the Api, viewed in the Aspire Dashboard
 
 **Date:** 05/10/2026
-**Status:** In Progress
+**Status:** Implemented (06/10/2026)
 
 ## Objective
 
@@ -156,16 +156,20 @@ ChromeDriver child spans, in the dashboard; with the variable empty the backend 
 - Done by: Flowing-csharpBackendDeveloper
 - Acceptance: build 0 errors / `dotnet test` 7 passed → passed; app starts with an empty endpoint → passed;
   console shows each line once → passed (verified in Docker with real `GET /health` requests);
-  dashboard lists `linkedinutils-api` with `GET /health` traces → manual.
+  dashboard lists `linkedinutils-api` with `GET /health` traces → passed (manual, confirmed by the
+  user on 06/10/2026).
 - Deviations: `using LinkedInUtils.Api;` added to `Program.cs` (top-level statements need it for `AddApiTelemetry`).
-- Pending: dashboard check (manual).
+- Pending: none.
 
-### Phase 2 — Dashboard script, configuration and docs — Partial (05/10/2026)
+### Phase 2 — Dashboard script, configuration and docs — Done (06/10/2026)
 - Done by: orchestrator
 - Acceptance: `./scripts/otel-dashboard.ps1` → passed (reused the running `otel-dashboard` container);
   `docker compose up --build -d` with `DOCKER_OTEL_EXPORTER_OTLP_ENDPOINT=http://host.docker.internal:18889`
   → container healthy, endpoint present inside the container, no exporter errors in the logs;
-  `POST /comments` / `POST /content` traces in the dashboard → manual; backend healthy with the variable empty
-  → covered by the Phase 1 run with an empty endpoint.
-- Deviations: root `.env.example` not updated — the orchestrator has no permission to read or edit it.
-- Pending: user adds the three variables to `.env.example`; manual dashboard checks.
+  `POST /comments` / `POST /content` traces in the dashboard → passed (manual, confirmed by the user);
+  backend healthy with the variable empty → covered by the Phase 1 run with an empty endpoint.
+- Deviations: root `.env.example` updated by the user (the orchestrator has no permission to edit it).
+  The first Docker run sent nothing because `DOCKER_OTEL_EXPORTER_OTLP_ENDPOINT` was empty in `.env`
+  (empty = off by design); setting it to `http://host.docker.internal:18889` fixed it. Routes later moved
+  under `/api` (compliance fix), so traces now show `/api/...` paths.
+- Pending: none.

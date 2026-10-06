@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+using LinkedInUtils.Core.Prompts;
 using OpenAI.Chat;
 
 namespace LinkedInUtils.Core.Services;
@@ -6,15 +8,15 @@ public class CommentService
 {
     private const string DefaultModel = "gpt-3.5-turbo";
 
-    private static readonly string SystemPrompt = """
-        You are a helpful assistant that generates comments for a given text.
-        The comments should be in the same language as the text, even though the observations are in a different language.
-        """.ReplaceLineEndings("\n");
+    private static readonly Regex PlaceholderPattern = new(@"\{(text|tone|observations)\}", RegexOptions.Compiled);
 
+    private readonly IPromptService _promptService;
     private readonly ChatClient _chatClient;
 
-    public CommentService()
+    public CommentService(IPromptService promptService)
     {
+        _promptService = promptService;
+
         var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new LinkedInUtilsException("OPENAI_API_KEY is missing. Set it as an environment variable.");
@@ -26,29 +28,22 @@ public class CommentService
         _chatClient = new ChatClient(model, apiKey);
     }
 
-    public static string BuildUserPrompt(string text, string? tone, string? observations) =>
-        $"""
-        Please generate a professional LinkedIn comment for the following post:
+    public static string BuildUserPrompt(string template, string text, string? tone, string? observations) =>
+        PlaceholderPattern.Replace(template, match => match.Groups[1].Value switch
+        {
+            "text" => text ?? string.Empty,
+            "tone" => tone ?? string.Empty,
+            _ => observations ?? string.Empty
+        });
 
-        <Content>
-          {text}
-        </Content>
-        <Tone>
-          {tone}
-        </Tone>
-        <Observations>
-          {observations}
-        </Observations>
-
-        Please provide a single, well-crafted comment that would be appropriate for LinkedIn.
-        """.ReplaceLineEndings("\n");
-
-    public async Task<string> Generate(string text, string? tone, string? observations)
+    public async Task<string> GenerateAsync(string text, string? tone, string? observations)
     {
-        var userPrompt = BuildUserPrompt(text, tone, observations);
+        var systemPrompt = await _promptService.GetContentByCodeAsync(PromptCodes.CommentSystem);
+        var userTemplate = await _promptService.GetContentByCodeAsync(PromptCodes.CommentUser);
+        var userPrompt = BuildUserPrompt(userTemplate, text, tone, observations);
 
         var completion = await _chatClient.CompleteChatAsync(
-            new SystemChatMessage(SystemPrompt),
+            new SystemChatMessage(systemPrompt),
             new UserChatMessage(userPrompt));
 
         return completion.Value.Content[0].Text;

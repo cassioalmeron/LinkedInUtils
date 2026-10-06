@@ -16,9 +16,16 @@ public static class ServiceCollectionExtensions
                           !type.IsNested &&
                           type.IsClass);
 
-        // Register each service type as scoped
+        // Register each service type as scoped, as its "I" + class name interface when it has one
         foreach (var serviceType in serviceTypes)
-            services.AddScoped(serviceType);
+        {
+            var serviceInterface = serviceType.GetInterface($"I{serviceType.Name}");
+
+            if (serviceInterface is null)
+                services.AddScoped(serviceType);
+            else
+                services.AddScoped(serviceInterface, serviceType);
+        }
 
         return services;
     }

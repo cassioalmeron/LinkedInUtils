@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace LinkedInUtils.Api.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class ContentController : ControllerBase
 {
     private readonly ILogger<ContentController> _logger;
@@ -18,7 +18,7 @@ public class ContentController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ContentResponseDto>> Get([FromBody] ContentRequestDto request)
+    public async Task<ActionResult<ContentResponseDto>> GetAsync([FromBody] ContentRequestDto request)
     {
         _logger.LogInformation("Content endpoint called");
 

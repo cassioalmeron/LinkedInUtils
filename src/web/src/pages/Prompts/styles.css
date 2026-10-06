@@ -1,0 +1,96 @@
+.prompts-page {
+  display: flex;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+  text-align: left;
+  flex-wrap: wrap;
+}
+
+.prompts-list {
+  flex: 0 0 260px;
+}
+
+.prompts-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prompts-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #0f1115;
+  color: #e5e7eb;
+  border: 1px solid #2a2f3a;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.prompts-item-selected {
+  border-color: #22c55e;
+}
+
+.prompts-item-code {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.prompts-editor {
+  flex: 1 1 400px;
+  min-width: 0;
+}
+
+.prompts-editor form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prompts-editor input,
+.prompts-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+}
+
+.prompts-editor textarea {
+  resize: vertical;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.prompts-hint {
+  margin-top: 0;
+  color: #9ca3af;
+}
+
+.prompts-save {
+  align-self: flex-start;
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.prompts-save:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+}
+
+.prompts-status {
+  text-align: center;
+}
+
+.prompts-error {
+  color: #f5c6cb;
+}

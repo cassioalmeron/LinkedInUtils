@@ -1,14 +1,17 @@
 # LinkedInUtils
 
 A small web app for LinkedIn: paste a post's URL to pull its text, then generate a professional
-comment for it with OpenAI, picking a tone and adding your own observations.
+comment for it with OpenAI, picking a tone and adding your own observations. The prompts sent to
+OpenAI are stored in Postgres and edited from the *Prompts* screen.
 
 ## Stack
 
-- **Backend:** ASP.NET Core (.NET 10), OpenAI .NET SDK, Selenium + Google Chrome, Serilog,
-  OpenTelemetry, MSTest
-- **Frontend:** React 19, TypeScript, Vite, axios, react-toastify, served by nginx in Docker
-- **Infra:** Docker Compose; optional Aspire Dashboard for telemetry
+- **Backend:** ASP.NET Core (.NET 10), EF Core + Postgres (Npgsql), OpenAI .NET SDK, Selenium +
+  Google Chrome, Serilog, OpenTelemetry, MSTest
+- **Frontend:** React 19, TypeScript, Vite, react-router (`HashRouter`), axios, react-toastify, served
+  by nginx in Docker
+- **Infra:** Docker Compose; an existing shared Postgres container; optional Aspire Dashboard for
+  telemetry
 
 ## Structure
 
@@ -16,12 +19,14 @@ comment for it with OpenAI, picking a tone and adding your own observations.
 src/
   server/                 C# backend (LinkedInUtils.sln)
     LinkedInUtils.Api/    controllers, DTOs, request logging, Telemetry.cs, Program.cs
-    LinkedInUtils.Core/   CommentService (OpenAI), LinkedInContentService (Selenium)
+    LinkedInUtils.Core/   CommentService (OpenAI), LinkedInContentService (Selenium),
+                          PromptService, LinkedInUtilsDbContext + migrations
     LinkedInUtils.Tests/  MSTest tests
     legacy/               previous Python/FastAPI backend, kept as a reference
-  web/                    React frontend
+  web/                    React frontend: pages/Home (comment), pages/Prompts
 docs/
   plans/                  implementation plans (NNN-slug.md)
+  database.md             Postgres, migrations, seed
   opentelemetry.md        telemetry setup
 scripts/
   otel-dashboard.ps1      starts or reuses a local Aspire Dashboard
@@ -32,9 +37,14 @@ docker-compose.yml
 
 | Method | Route | Body | Response |
 |---|---|---|---|
-| GET | `/health` | | `{ "message": "OK" }` |
-| POST | `/comments` | `{ "text", "tone", "observations" }` | `{ "comment" }` |
-| POST | `/content` | `{ "url" }` | `{ "content" }` |
+| GET | `/api/health` | | `{ "message": "OK" }` |
+| POST | `/api/comments` | `{ "text", "tone", "observations" }` | `{ "comment" }` |
+| POST | `/api/content` | `{ "url" }` | `{ "content" }` |
+| GET | `/api/prompts` | | `[{ "id", "code", "name", "content" }]` |
+| GET | `/api/prompts/{id}` | | `{ "id", "code", "name", "content" }` |
+| PUT | `/api/prompts/{id}` | `{ "name", "content" }` | the saved prompt |
+
+The frontend has two pages: *Comment* (`#/`) and *Prompts* (`#/prompts`).
 
 Details in [src/server/README.md](src/server/README.md).
 
@@ -48,6 +58,7 @@ Copy `.env.example` to `.env` at the repository root. Both `docker compose` and 
 | `API_PORT` | backend, compose | port the API listens on |
 | `OPENAI_API_KEY` | backend | OpenAI key (required) |
 | `OPENAI_MODEL` | backend | optional, defaults to `gpt-3.5-turbo` |
+| `CONNECTION_STRING` | backend, compose | Postgres connection (required); see [docs/database.md](docs/database.md) |
 | `CHROME_DRIVER_PATH` | backend | Chrome binary path; when set, Chrome runs headless. Leave empty on a dev machine |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_PROTOCOL` | backend (`dotnet run`) | telemetry; empty = off |
 | `DOCKER_OTEL_EXPORTER_OTLP_ENDPOINT` | compose | telemetry endpoint inside the container; empty = off |
@@ -65,7 +76,8 @@ docker compose down
 
 ## Run locally
 
-Backend (needs Google Chrome installed):
+Backend (needs Google Chrome installed and the shared Postgres container running; migrations and
+the prompt seed run at startup):
 
 ```bash
 dotnet run --project src/server/LinkedInUtils.Api
@@ -87,7 +99,8 @@ yarn lint
 dotnet test src/server/LinkedInUtils.sln
 ```
 
-The Selenium path needs a real browser and LinkedIn, so it is checked manually. The frontend has no
+Database tests use EF Core InMemory (no Postgres needed). The Selenium path needs a real browser
+and LinkedIn, so it is checked manually. The frontend has no
 test suite.
 
 ## Telemetry

@@ -42,6 +42,6 @@ ARG API_PORT=8000
 EXPOSE ${API_PORT}
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
-    CMD curl -f http://localhost:${API_PORT}/health || exit 1
+    CMD curl -f http://localhost:${API_PORT}/api/health || exit 1
 
 ENTRYPOINT ["dotnet", "LinkedInUtils.Api.dll"]

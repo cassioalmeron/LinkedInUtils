@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace LinkedInUtils.Api.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class CommentsController : ControllerBase
 {
     private readonly ILogger<CommentsController> _logger;
@@ -18,13 +18,13 @@ public class CommentsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<CommentResponseDto>> Generate([FromBody] CommentRequestDto request)
+    public async Task<ActionResult<CommentResponseDto>> GenerateAsync([FromBody] CommentRequestDto request)
     {
         _logger.LogInformation("Processing comment request - text length: {TextLength}, tone: {Tone}", request.Text.Length, request.Tone);
 
         try
         {
-            var comment = await _commentService.Generate(request.Text, request.Tone, request.Observations);
+            var comment = await _commentService.GenerateAsync(request.Text, request.Tone, request.Observations);
             _logger.LogInformation("Comment generated successfully");
             return Ok(new CommentResponseDto(comment));
         }

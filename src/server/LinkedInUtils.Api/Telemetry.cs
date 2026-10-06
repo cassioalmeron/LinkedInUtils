@@ -7,13 +7,13 @@ namespace LinkedInUtils.Api;
 
 internal static class Telemetry
 {
-    private const string SERVICE_NAME = "linkedinutils-api";
+    private const string ServiceName = "linkedinutils-api";
 
     public static WebApplicationBuilder AddApiTelemetry(this WebApplicationBuilder builder)
     {
         var otel = builder.Services.AddOpenTelemetry()
             .ConfigureResource(resource => resource
-                .AddService(SERVICE_NAME, serviceVersion: typeof(Telemetry).Assembly.GetName().Version?.ToString())
+                .AddService(ServiceName, serviceVersion: typeof(Telemetry).Assembly.GetName().Version?.ToString())
                 .AddAttributes([
                     new("deployment.environment", builder.Environment.EnvironmentName)
                 ]))
