@@ -16,6 +16,7 @@ public class LinkedInUtilsDbContext : DbContext
     }
 
     public DbSet<Prompt> Prompts { get; set; }
+    public DbSet<CommentGeneration> CommentGenerations { get; set; }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

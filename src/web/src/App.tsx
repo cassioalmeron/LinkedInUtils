@@ -4,6 +4,7 @@ import 'react-toastify/dist/ReactToastify.css'
 import './App.css'
 import { Home } from './pages/Home'
 import { Prompts } from './pages/Prompts'
+import { Usage } from './pages/Usage'
 
 function App() {
   return (
@@ -11,10 +12,12 @@ function App() {
       <nav className="app-nav" aria-label="Main">
         <NavLink to="/" end>Comment</NavLink>
         <NavLink to="/prompts">Prompts</NavLink>
+        <NavLink to="/usage">Usage</NavLink>
       </nav>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/prompts" element={<Prompts />} />
+        <Route path="/usage" element={<Usage />} />
       </Routes>
       <ToastContainer
         position="top-right"

@@ -21,6 +21,12 @@ container. The backend refuses to start without `CONNECTION_STRING`.
 - On startup `Program.cs` runs `Database.MigrateAsync()` (creates the database if the user is
   allowed to, then applies pending migrations) and then `IPromptSeedService.SeedAsync()`, before
   serving.
+- The migration check runs **every time the application starts**, and only then. A running
+  application does not notice that its database was dropped. After dropping or recreating the
+  database, make sure the application starts again: `docker compose restart backend` or
+  `docker compose up --build -d --force-recreate`. A plain `docker compose up --build -d` leaves an
+  already running container (and its application process) untouched unless its image or
+  configuration changed, so the application does not start and no migration runs.
 - `PromptSeedService.SeedAsync()` inserts each prompt from `PromptSeed` whose `Code` is missing.
   **Existing rows are never overwritten**, so prompt edits survive restarts. Deleting a prompt row
   restores its original text on the next start.
@@ -50,6 +56,7 @@ been applied yet, delete its two files (`<timestamp>_<Name>.cs` and `.Designer.c
 | Table | Purpose |
 |---|---|
 | `Prompt` | The OpenAI prompts used by `/comments`. `Code` is unique: `comment-system`, `comment-user`. Edited from the *Prompts* screen (`GET/PUT /api/prompts`). |
+| `CommentGeneration` | One row per `/api/comments` call: input (`Text`, `Tone`, `Observations`), output (`Comment`, null when the call failed), `Model`, `InputTokens`, `OutputTokens`, `Cost` (USD, `numeric(18,8)`, computed when written — null when the call failed or the model has no price in `ModelPricing`), `DurationMs`, `Succeeded`, `ErrorMessage`. Indexed on `CreatedAt`. Read by the *Usage* screen (`GET /api/usage`). No retention: rows are kept. |
 
 The `comment-user` content is a template: `{text}`, `{tone}` and `{observations}` are replaced in a
 single pass. `{text}` is required (the API rejects an update without it).

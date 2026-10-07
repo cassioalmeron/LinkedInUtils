@@ -1,0 +1,132 @@
+.usage-page {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+  text-align: left;
+}
+
+.usage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.usage-header h2 {
+  margin: 0;
+}
+
+.usage-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.usage-period select {
+  padding: 8px 12px;
+}
+
+.usage-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.usage-tile {
+  padding: 12px;
+  background-color: #0f1115;
+  border: 1px solid #2a2f3a;
+  border-radius: 8px;
+}
+
+.usage-tile dt {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.usage-tile dd {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.usage-content {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.usage-recent {
+  flex: 2 1 480px;
+  min-width: 0;
+}
+
+.usage-detail {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.usage-table-wrapper {
+  overflow-x: auto;
+}
+
+.usage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.usage-table th,
+.usage-table td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #2a2f3a;
+  white-space: nowrap;
+}
+
+.usage-row-selected {
+  background-color: #1a1f2b;
+}
+
+.usage-row-button {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.usage-ok {
+  color: #22c55e;
+}
+
+.usage-error {
+  color: #f5c6cb;
+}
+
+.usage-fields dt {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.usage-fields dd {
+  margin: 0 0 12px;
+}
+
+.usage-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.usage-copy {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.usage-status {
+  text-align: center;
+}

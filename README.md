@@ -2,7 +2,8 @@
 
 A small web app for LinkedIn: paste a post's URL to pull its text, then generate a professional
 comment for it with OpenAI, picking a tone and adding your own observations. The prompts sent to
-OpenAI are stored in Postgres and edited from the *Prompts* screen.
+OpenAI are stored in Postgres and edited from the *Prompts* screen. Every generated comment is
+recorded with its input, output, tokens and cost, and shown on the *Usage* screen.
 
 ## Stack
 
@@ -20,10 +21,11 @@ src/
   server/                 C# backend (LinkedInUtils.sln)
     LinkedInUtils.Api/    controllers, DTOs, request logging, Telemetry.cs, Program.cs
     LinkedInUtils.Core/   CommentService (OpenAI), LinkedInContentService (Selenium),
-                          PromptService, LinkedInUtilsDbContext + migrations
+                          PromptService, CommentGenerationService, UsageService,
+                          Usage/ModelPricing, LinkedInUtilsDbContext + migrations
     LinkedInUtils.Tests/  MSTest tests
     legacy/               previous Python/FastAPI backend, kept as a reference
-  web/                    React frontend: pages/Home (comment), pages/Prompts
+  web/                    React frontend: pages/Home (comment), pages/Prompts, pages/Usage
 docs/
   plans/                  implementation plans (NNN-slug.md)
   database.md             Postgres, migrations, seed
@@ -43,8 +45,14 @@ docker-compose.yml
 | GET | `/api/prompts` | | `[{ "id", "code", "name", "content" }]` |
 | GET | `/api/prompts/{id}` | | `{ "id", "code", "name", "content" }` |
 | PUT | `/api/prompts/{id}` | `{ "name", "content" }` | the saved prompt |
+| GET | `/api/usage?days=30` | | `{ "from", "to", "totals", "recent" }` — totals and the 50 latest calls, no texts |
+| GET | `/api/usage/{id}` | | one call with its input (`text`, `tone`, `observations`) and output (`comment`) |
 
-The frontend has two pages: *Comment* (`#/`) and *Prompts* (`#/prompts`).
+The frontend has three pages: *Comment* (`#/`), *Prompts* (`#/prompts`) and *Usage* (`#/usage`).
+
+**Costs** are calculated from the prices hard-coded in
+`src/server/LinkedInUtils.Core/Usage/ModelPricing.cs` (USD per 1M tokens). To use another
+`OPENAI_MODEL`, add its price there; otherwise its calls are recorded with an empty cost.
 
 Details in [src/server/README.md](src/server/README.md).
 

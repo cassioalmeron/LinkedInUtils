@@ -9,7 +9,7 @@ The previous Python/FastAPI backend is kept untouched in [`legacy/`](legacy/) as
 | Project | Responsibility |
 |---|---|
 | `LinkedInUtils.Api` | Controllers, DTOs, request logging middleware, `Program.cs` |
-| `LinkedInUtils.Core` | `CommentService` (OpenAI), `LinkedInContentService` (Selenium), `PromptService`, `LinkedInUtilsDbContext` (EF Core, Postgres), migrations, `LinkedInUtilsException` |
+| `LinkedInUtils.Core` | `CommentService` (OpenAI), `LinkedInContentService` (Selenium), `PromptService`, `CommentGenerationService` (records each call), `UsageService`, `Usage/ModelPricing` (hard-coded prices), `LinkedInUtilsDbContext` (EF Core, Postgres), migrations, `LinkedInUtilsException` |
 | `LinkedInUtils.Tests` | MSTest tests |
 
 ## Endpoints
@@ -22,6 +22,11 @@ The previous Python/FastAPI backend is kept untouched in [`legacy/`](legacy/) as
 | GET | `/api/prompts` | | `[{ "id", "code", "name", "content" }]` | 500 `{ "detail" }` |
 | GET | `/api/prompts/{id}` | | `{ "id", "code", "name", "content" }` | 404 `{ "detail" }` |
 | PUT | `/api/prompts/{id}` | `{ "name", "content" }` (`code` is never changed) | the saved prompt | 400 `{ "detail" }` (empty name/content, or `comment-user` without `{text}`); 404 |
+| GET | `/api/usage?days=` | | `{ "from", "to", "totals": { "calls", "failed", "inputTokens", "outputTokens", "cost" }, "recent": [...] }` (50 latest, newest first, no texts) | 400 `{ "detail" }` when `days` is outside 1–365 (default 30) |
+| GET | `/api/usage/{id}` | | a `recent` item plus `text`, `observations`, `comment` (null when the call failed) | 404 `{ "detail" }` |
+
+Every `POST /api/comments` call is recorded (input, output, model, tokens, cost, duration, success
+or error), including failed OpenAI calls. A failure to record never fails the comment.
 
 ## Configuration
 
