@@ -1,0 +1,115 @@
+:host {
+  display: block;
+  margin: 8px 0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  color: #1d2226;
+}
+
+:host(.lu-host-button) {
+  display: inline-block;
+  margin: 0 0 0 8px;
+}
+
+.lu-button {
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: #0a66c2;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #0a66c2;
+  border-radius: 16px;
+}
+
+.lu-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.lu-button:hover:not(:disabled) {
+  background: #eaf3fb;
+}
+
+.lu-button:focus-visible,
+.lu-field select:focus-visible,
+.lu-field textarea:focus-visible {
+  outline: 2px solid #0a66c2;
+  outline-offset: 2px;
+}
+
+.lu-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.lu-button-primary {
+  color: #fff;
+  background: #0a66c2;
+}
+
+.lu-button-primary:hover:not(:disabled) {
+  background: #004182;
+}
+
+.lu-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+}
+
+.lu-panel[hidden],
+.lu-button[hidden],
+.lu-result[hidden] {
+  display: none;
+}
+
+.lu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lu-field select,
+.lu-field textarea {
+  padding: 6px;
+  font: inherit;
+  border: 1px solid #8c959f;
+  border-radius: 4px;
+}
+
+.lu-field textarea {
+  min-height: 56px;
+  resize: vertical;
+}
+
+.lu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lu-status {
+  margin: 0;
+}
+
+.lu-status-error {
+  color: #b42318;
+}
+
+.lu-result {
+  margin: 0;
+  padding: 8px;
+  white-space: pre-wrap;
+  background: #f3f6f8;
+  border-radius: 4px;
+}

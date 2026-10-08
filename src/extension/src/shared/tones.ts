@@ -1,0 +1,28 @@
+export const TONES = [
+  '✅ Agreement',
+  '📊 Analytical',
+  '🛡️ Authoritative',
+  '😊 Casual',
+  '🚧 Cautious',
+  '🤝 Conciliatory',
+  '🧐 Critical',
+  '🤔 Disagreement',
+  '🤗 Empathetic',
+  '🎉 Enthusiastic',
+  '😊 Friendly',
+  '😂 Humorous',
+  '📚 Informative',
+  '✨ Inspirational',
+  '📖 Narrative',
+  '⚖️ Neutral',
+  '🌞 Optimistic',
+  '🗣️ Persuasive',
+  '🌧️ Pessimistic',
+  '👔 Professional',
+  '❓ Questioning',
+  '💭 Reflective',
+  '👍 Supportive',
+  '🌟 Visionary',
+] as const
+
+export const DEFAULT_TONE: string = TONES[0]

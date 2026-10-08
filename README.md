@@ -5,12 +5,16 @@ comment for it with OpenAI, picking a tone and adding your own observations. The
 OpenAI are stored in Postgres and edited from the *Prompts* screen. Every generated comment is
 recorded with its input, output, tokens and cost, and shown on the *Usage* screen.
 
+A Chrome extension adds a *Generate comment* icon to every post on LinkedIn: it reads the post,
+calls the same API and fills the post's comment box; you review it and click *Post* yourself.
+
 ## Stack
 
 - **Backend:** ASP.NET Core (.NET 10), EF Core + Postgres (Npgsql), OpenAI .NET SDK, Selenium +
   Google Chrome, Serilog, OpenTelemetry, MSTest
 - **Frontend:** React 19, TypeScript, Vite, react-router (`HashRouter`), axios, react-toastify, served
   by nginx in Docker
+- **Chrome extension:** Manifest V3, TypeScript, Vite, Vitest + jsdom (no React)
 - **Infra:** Docker Compose; an existing shared Postgres container; optional Aspire Dashboard for
   telemetry
 
@@ -26,6 +30,7 @@ src/
     LinkedInUtils.Tests/  MSTest tests
     legacy/               previous Python/FastAPI backend, kept as a reference
   web/                    React frontend: pages/Home (comment), pages/Prompts, pages/Usage
+  extension/              Chrome extension (see src/extension/README.md)
 docs/
   plans/                  implementation plans (NNN-slug.md)
   database.md             Postgres, migrations, seed
@@ -101,6 +106,19 @@ yarn build      # type-check + production build
 yarn lint
 ```
 
+Chrome extension (the API must be running):
+
+```bash
+cd src/extension
+yarn install
+yarn build      # output in src/extension/dist
+```
+
+Then on `chrome://extensions` turn on *Developer mode*, click *Load unpacked* and pick
+`src/extension/dist`. In the extension's options set the API address
+(`http://localhost:<API_PORT>`) and click *Test connection*. After a rebuild, click *reload* on the
+extension and reload the LinkedIn tab. Details in [src/extension/README.md](src/extension/README.md).
+
 ## Tests
 
 ```bash
@@ -109,7 +127,8 @@ dotnet test src/server/LinkedInUtils.sln
 
 Database tests use EF Core InMemory (no Postgres needed). The Selenium path needs a real browser
 and LinkedIn, so it is checked manually. The frontend has no
-test suite.
+test suite. The extension's LinkedIn DOM helpers are tested with synthetic HTML:
+`cd src/extension && yarn test`.
 
 ## Telemetry
 
