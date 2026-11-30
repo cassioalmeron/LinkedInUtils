@@ -1,4 +1,4 @@
-const COMMENT_BUTTON = 'button:has(svg#comment-small)'
+const COMMENT_BUTTON = 'button:has(svg#comment-outline-feed-compact)'
 const TEXT_BOX = '[data-testid="expandable-text-box"]'
 // Best guess; adjust against the real page (see the "[LinkedInUtils]" debug logs).
 export const EDITOR_SELECTOR = '[contenteditable="true"], [role="textbox"]'

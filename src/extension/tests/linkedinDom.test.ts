@@ -8,7 +8,7 @@ import {
   readPostText,
 } from '@/content/linkedinDom'
 
-const ICON = '<svg id="comment-small"></svg>'
+const ICON = '<svg id="comment-outline-feed-compact"></svg>'
 
 function postHtml(textHtml: string, extra = ''): string {
   return `
@@ -92,7 +92,7 @@ describe('openCommentBox', () => {
   it('returns an editor that is already open without clicking', async () => {
     const post = setup(EDITOR)
     const clicked = vi.fn()
-    post.querySelector('button:has(svg#comment-small)')!.addEventListener('click', clicked)
+    post.querySelector('button:has(svg#comment-outline-feed-compact)')!.addEventListener('click', clicked)
 
     const editor = await openCommentBox(post)
 
@@ -102,7 +102,7 @@ describe('openCommentBox', () => {
 
   it('clicks the comment button and finds an editor that appears afterwards', async () => {
     const post = setup()
-    post.querySelector('button:has(svg#comment-small)')!.addEventListener('click', () => {
+    post.querySelector('button:has(svg#comment-outline-feed-compact)')!.addEventListener('click', () => {
       setTimeout(() => post.insertAdjacentHTML('beforeend', EDITOR), 250)
     })
 

@@ -50,7 +50,7 @@ are, all in `src/content/linkedinDom.ts`:
 |---|---|
 | Post text | `[data-testid="expandable-text-box"]` (the first one in the post; the full text is there even while "…more" is shown) |
 | "…more" button (excluded from the text) | `[data-testid="expandable-text-button"]` |
-| Comment button / action bar | `button:has(svg#comment-small)` and its parent |
+| Comment button / action bar | `button:has(svg#comment-outline-feed-compact)` and its parent |
 | Post card | `[role="listitem"]` |
 | Comment editor | `EDITOR_SELECTOR = '[contenteditable="true"], [role="textbox"]'`, inside the post card |
 
